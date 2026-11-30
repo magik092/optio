@@ -101,3 +101,47 @@ final class Cases
         Matcher::value(5)->get();
     }
 }
+
+/**
+ * @phpstan-sealed Leaf|Branch
+ */
+abstract class Tree
+{
+}
+
+final class Leaf extends Tree
+{
+}
+
+/**
+ * @phpstan-sealed FirstBranch|SecondBranch
+ */
+abstract class Branch extends Tree
+{
+}
+
+final class FirstBranch extends Branch
+{
+}
+
+final class SecondBranch extends Branch
+{
+}
+
+final class MoreCases
+{
+    /**
+     * @param Option<int> $option
+     */
+    public function run(Tree $tree, Option $option): void
+    {
+        Matcher::value($tree)->case(FirstBranch::class, fn (FirstBranch $b): int => 1)->case(Branch::class, fn (Branch $b): int => 2)->case(Leaf::class, fn (Leaf $l): int => 3)->get();
+        Matcher::value($tree)->case(Leaf::class, fn (Leaf $l): int => 1)->case(FirstBranch::class, fn (FirstBranch $b): int => 2)->case(SecondBranch::class, fn (SecondBranch $b): int => 3)->get();
+        Matcher::value($tree)->case(FirstBranch::class, fn (FirstBranch $b): int => 1)->case(Leaf::class, fn (Leaf $l): int => 2)->get();
+        Matcher::value($tree)->case(FirstBranch::class, fn (FirstBranch $b): int => 1)->case(SecondBranch::class, fn (SecondBranch $b): int => 2)->case(Leaf::class, fn (Leaf $l): int => 3)->get();
+        Matcher::value($tree)->case(Branch::class, fn (Branch $b): int => 1)->case(Leaf::class, fn (Leaf $l): int => 2)->get();
+        Matcher::value($tree)->case(SecondBranch::class, fn (SecondBranch $b): int => 1)->get();
+
+        Matcher::value($option)->case('\Optio\Control\Option\Some', fn (Some $s): int => 1)->case('optio\control\option\none', fn (None $n): int => 2)->get();
+    }
+}

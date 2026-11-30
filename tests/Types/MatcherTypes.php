@@ -66,4 +66,16 @@ final class MatcherTypes
         $variantClass = $flag ? Some::class : None::class;
         assertType('Optio\\Value\\Matcher<Optio\\Control\\Option<int>, 1>', Matcher::value($option)->case($variantClass, fn (Some|None $variant): int => 1));
     }
+
+    /**
+     * A partially built matcher still fits a wider declared type.
+     *
+     * @param Option<int> $option
+     *
+     * @return Matcher<Option<int>, string>
+     */
+    public function partial(Option $option): Matcher
+    {
+        return Matcher::value($option)->case(Some::class, fn (Some $some): string => 'present');
+    }
 }

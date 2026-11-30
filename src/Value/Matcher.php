@@ -17,8 +17,8 @@ use Optio\Exception\MultipleDefaultCasesException;
  * every case() subtracts its class, and get() on a chain that has not
  * covered everything (and has no default()) is reported.
  *
- * @template TRemaining
- * @template TResult
+ * @template-covariant TRemaining
+ * @template-covariant TResult
  */
 final class Matcher
 {

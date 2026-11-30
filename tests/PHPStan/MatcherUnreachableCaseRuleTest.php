@@ -28,6 +28,6 @@ final class MatcherUnreachableCaseRuleTest extends RuleTestCase
 
     protected function getRule(): Rule
     {
-        return new MatcherUnreachableCaseRule();
+        return new MatcherUnreachableCaseRule(self::createReflectionProvider());
     }
 }

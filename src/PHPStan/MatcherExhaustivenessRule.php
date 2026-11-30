@@ -46,7 +46,7 @@ final class MatcherExhaustivenessRule implements Rule
         return [
             RuleErrorBuilder::message(sprintf(
                 'Matcher is not exhaustive: %s is not covered. Add case() for it or default().',
-                $remaining->describe(VerbosityLevel::typeOnly()),
+                $remaining->describe(VerbosityLevel::precise()),
             ))->identifier('optio.matcherNotExhaustive')->build(),
         ];
     }

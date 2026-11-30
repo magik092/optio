@@ -8,9 +8,9 @@ use Optio\Value\Matcher;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\MethodReflection;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\DynamicMethodReturnTypeExtension;
 use PHPStan\Type\Generic\GenericObjectType;
-use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 
@@ -20,6 +20,11 @@ use PHPStan\Type\TypeCombinator;
  */
 final class MatcherCaseReturnTypeExtension implements DynamicMethodReturnTypeExtension
 {
+    public function __construct(
+        private readonly ReflectionProvider $reflectionProvider,
+    ) {
+    }
+
     public function getClass(): string
     {
         return Matcher::class;
@@ -51,9 +56,9 @@ final class MatcherCaseReturnTypeExtension implements DynamicMethodReturnTypeExt
         }
         $result = TypeCombinator::union($receiverType->getTemplateType(Matcher::class, 'TResult'), ...$handlerResults);
 
-        $matchedClass = MatchedClass::of($scope->getType($args[0]->value));
+        $matchedClass = MatchedClass::of($scope->getType($args[0]->value), $this->reflectionProvider);
         if ($matchedClass !== null) {
-            $remaining = TypeCombinator::remove($remaining, new ObjectType($matchedClass));
+            $remaining = RemainingType::without($remaining, $matchedClass);
         }
 
         return new GenericObjectType(Matcher::class, [$remaining, $result]);

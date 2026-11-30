@@ -9,6 +9,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\NeverType;
@@ -27,6 +28,11 @@ use PHPStan\Type\VerbosityLevel;
  */
 final class MatcherUnreachableCaseRule implements Rule
 {
+    public function __construct(
+        private readonly ReflectionProvider $reflectionProvider,
+    ) {
+    }
+
     public function getNodeType(): string
     {
         return MethodCall::class;
@@ -48,7 +54,7 @@ final class MatcherUnreachableCaseRule implements Rule
             return [];
         }
 
-        $matchedClass = MatchedClass::of($scope->getType($args[0]->value));
+        $matchedClass = MatchedClass::of($scope->getType($args[0]->value), $this->reflectionProvider);
         if ($matchedClass === null) {
             return [];
         }
@@ -66,7 +72,7 @@ final class MatcherUnreachableCaseRule implements Rule
             RuleErrorBuilder::message(sprintf(
                 'Matcher case() for %s can never match: the remaining value type is %s.',
                 $matchedClass,
-                $remaining->describe(VerbosityLevel::typeOnly()),
+                $remaining->describe(VerbosityLevel::precise()),
             ))->identifier('optio.matcherUnreachableCase')->build(),
         ];
     }
