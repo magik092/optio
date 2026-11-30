@@ -19,6 +19,7 @@ final class OptionTypesWithoutExtensionTest extends TypeInferenceTestCase
     public static function dataFileAsserts(): iterable
     {
         yield from self::gatherAssertTypes(__DIR__.'/data/option-types-without-extension.php');
+        yield from self::gatherAssertTypes(__DIR__.'/data/variant-union-without-extension.php');
     }
 
     #[DataProvider('dataFileAsserts')]

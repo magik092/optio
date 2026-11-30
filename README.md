@@ -378,6 +378,15 @@ name known to PHPStan, such as `Some::class`. With a `class-string`
 variable, nothing counts as covered. A `case()` placed after every
 variant is already covered is not reported.
 
+The extension also types callbacks on a union of variants built by hand,
+such as `$ok ? Either::right($value) : Either::left($error)`. Without it,
+PHPStan types the parameter of a callback passed to `map()`, `fold()` and
+similar methods on such a union as `never`, so it does not check the
+callback body. With the extension, the parameter gets the value type
+(`int` for the right side above). One gap remains: a callback whose
+parameter type does not match the value, such as `fn (string $x)` for an
+`int`, is not reported on such a union.
+
 #### Static analysis changes
 
 These apply with or without the extension:
