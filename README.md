@@ -327,7 +327,8 @@ $label = Matcher::value($value)
 ```
 
 `Matcher` is generic for static analysis. `get()` returns the union of the
-handlers' return types, here `'present'|'absent'|'unknown'`, not `mixed`.
+handlers' return types instead of `mixed`: here `string`, or
+`'present'|'absent'|'unknown'` with PHPStan's bleedingEdge.
 A `case()` handler must accept the class it is registered for, so
 `case(Some::class, fn (None $none) => …)` is reported.
 
@@ -372,6 +373,23 @@ A `case()` is only taken into account when its class is a single class
 name known to PHPStan, such as `Some::class`. With a `class-string`
 variable, nothing counts as covered. A `case()` placed after every
 variant is already covered is not reported.
+
+#### Static analysis changes
+
+These apply with or without the extension:
+
+- The `default()` handler receives whatever is still uncovered. Without
+  the extension, that is the full value type, so a narrowly typed handler
+  such as `default(fn (None $none) => …)` on an `Option` is reported.
+  Accept the value's type, or enable the extension.
+- Because `Option`, `Either`, `TryTo` and `Validation` are sealed, PHPStan
+  knows that `$option instanceof Some` and `$option instanceof None` are
+  the only possibilities. A defensive fallback after checking both (an
+  `else` branch that throws, or a third `match` arm) is reported as
+  unreachable.
+- A `Matcher` type without type arguments (in a property, parameter or
+  return type) is reported at level 6 and above. Write
+  `Matcher<Option<int>, string>` or similar.
 
 ### Future / Promise
 
