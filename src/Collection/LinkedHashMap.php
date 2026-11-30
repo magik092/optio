@@ -216,13 +216,14 @@ final class LinkedHashMap implements \IteratorAggregate, \Countable
     /**
      * @template MK
      * @template MV
+     * @template R = never
      *
-     * @param self<MK, covariant MV>            $other
-     * @param (\Closure(V|MV, MV): (V|MV))|null $onConflict called whenever $key is already present
-     *                                                      in the accumulator built so far; without
-     *                                                      it, $other's value always wins
+     * @param self<MK, covariant MV>         $other
+     * @param (\Closure(V|MV|R, MV): R)|null $onConflict called whenever $key is already present
+     *                                                   in the accumulator built so far; without
+     *                                                   it, $other's value always wins
      *
-     * @return self<K|MK, V|MV>
+     * @return self<K|MK, V|MV|R>
      */
     public function merge(self $other, ?\Closure $onConflict = null): self
     {
