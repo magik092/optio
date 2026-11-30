@@ -1,6 +1,7 @@
 includes:
     - vendor/phpstan/phpstan/conf/bleedingEdge.neon
     - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - extension.neon
 
 parameters:
     phpVersion: 80100
@@ -9,6 +10,8 @@ parameters:
         - src
         - tests
         - generators
+    excludePaths:
+        - tests/PHPStan/data/*
     ignoreErrors:
         -
             # Comparator intentionally falls back to PHP's `==` value comparison
@@ -22,3 +25,10 @@ parameters:
             # HKT limitation documented in docs/superpowers/specs/2026-08-17-optio-design.md
             identifier: return.type
             path: src/Tuple/*.php
+        -
+            # MatcherTest deliberately calls get() on chains without a matching case() or
+            # default() (and case() where nothing is left) to exercise the runtime exceptions.
+            identifiers:
+                - optio.matcherNotExhaustive
+                - optio.matcherUnreachableCase
+            path: tests/Value/MatcherTest.php

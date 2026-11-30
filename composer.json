@@ -28,7 +28,10 @@
         "psr-4": {
             "Optio\\Tests\\": "tests/",
             "Optio\\Generators\\": "generators/"
-        }
+        },
+        "classmap": [
+            "tests/PHPStan/data/"
+        ]
     },
     "scripts": {
         "check-cs": [
