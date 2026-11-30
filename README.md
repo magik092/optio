@@ -37,6 +37,10 @@ $name = Option::of($_GET['name'] ?? null)   // null -> None, otherwise Some
     ->getOrElse('anonymous');
 ```
 
+For static analysis, `Option::of()` is typed `Option<T>` (`Option<never>` for
+a `null` literal), so PHPStan checks the callbacks chained after it. Use
+`Option::some()` when you need the `Some<T>` type itself.
+
 An `Option` is also a collection of 0 or 1 elements: it is iterable and
 `toArray()` returns `[]` or `[$value]`, so optional sources can be spread
 into a list.

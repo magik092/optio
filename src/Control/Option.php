@@ -24,7 +24,7 @@ abstract class Option implements \IteratorAggregate
      *
      * @param U $value
      *
-     * @return ($value is null ? None : Some<U>)
+     * @return ($value is null ? self<never> : self<U>)
      */
     public static function of(mixed $value): self
     {
