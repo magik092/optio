@@ -66,8 +66,56 @@ final class VariantUnionTypes
         });
     }
 
+    public function results(bool $condition, int $value): void
+    {
+        $option = $condition ? Option::some($value) : Option::none();
+        assertType('Optio\Control\Option<int>', $option->map(fn (int $present): int => $present * 2));
+        assertType('int', $option->fold(fn (): int => 0, fn (int $present): int => $present));
+
+        $validation = $condition ? Validation::valid($value) : Validation::invalid('bad');
+        assertType('int', $validation->fold(fn (array $errors): int => 0, fn (int $valid): int => $valid));
+        $validation->fold(
+            function (array $errors): int {
+                assertType("list<'bad'>", $errors);
+
+                return 0;
+            },
+            fn (int $valid): int => $valid,
+        );
+
+        $try = $condition ? new Success($value) : new Failure(new \RuntimeException('failed'));
+        assertType('int', $try->fold(fn (\Throwable $error): int => 0, fn (int $success): int => $success));
+    }
+
+    /**
+     * Callback parameters bound to other arguments of the call are left to PHPStan.
+     */
+    public function boundByArguments(bool $condition, int $value): void
+    {
+        $try = $condition ? new Success($value) : new Failure(new \RuntimeException('failed'));
+        $try->recoverFrom(\LogicException::class, function (\LogicException $error): int {
+            assertType('LogicException', $error);
+
+            return 0;
+        });
+
+        $validation = $condition ? Validation::valid($value) : Validation::invalid('bad');
+        $validation->combine(Validation::valid('x'), function (int $left, string $right): string {
+            assertType("'x'", $right);
+
+            return $right;
+        });
+    }
+
     public function edges(bool $condition, int $value): void
     {
+        $nullable = $condition ? Option::some($value) : ($value > 0 ? Option::none() : null);
+        $nullable?->map(function (int $present): int {
+            assertType('int', $present);
+
+            return $present;
+        });
+
         $option = $condition ? Option::some($value) : Option::none();
         assertType("'none'|int", $option->getOrElse('none'));
 

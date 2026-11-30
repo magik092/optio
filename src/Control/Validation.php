@@ -25,7 +25,7 @@ abstract class Validation
      *
      * @param U $value
      *
-     * @return self<never, U>
+     * @return Valid<U>
      */
     public static function valid(mixed $value): self
     {
@@ -37,7 +37,7 @@ abstract class Validation
      *
      * @param F $error
      *
-     * @return self<F, never>
+     * @return Invalid<F>
      */
     public static function invalid(mixed $error): self
     {

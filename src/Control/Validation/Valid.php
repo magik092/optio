@@ -35,6 +35,13 @@ final class Valid extends Validation
         return new self($mapper($this->value));
     }
 
+    /**
+     * @template F
+     *
+     * @param \Closure(never): F $mapper
+     *
+     * @return Valid<T>
+     */
     public function mapError(\Closure $mapper): Validation
     {
         return $this;
@@ -45,6 +52,14 @@ final class Valid extends Validation
         return $mapper($this->value);
     }
 
+    /**
+     * @template U
+     *
+     * @param \Closure(never): U $onInvalid
+     * @param \Closure(T): U     $onValid
+     *
+     * @return U
+     */
     public function fold(\Closure $onInvalid, \Closure $onValid): mixed
     {
         return $onValid($this->value);

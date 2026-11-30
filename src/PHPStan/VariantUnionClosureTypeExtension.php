@@ -38,7 +38,7 @@ final class VariantUnionClosureTypeExtension implements MethodParameterClosureTy
 
         $class = $methodReflection->getDeclaringClass();
         foreach (self::ROOTS as $root) {
-            if ($class->getName() === $root || $class->isSubclassOf($root)) {
+            if ($class->is($root)) {
                 return true;
             }
         }
@@ -63,9 +63,14 @@ final class VariantUnionClosureTypeExtension implements MethodParameterClosureTy
             if ($callbackType === null) {
                 return null;
             }
-            if (!self::takesNever($callbackType, $scope)) {
-                $callbackTypes[] = $callbackType;
+            if (self::takesNever($callbackType, $scope)) {
+                continue;
             }
+            if (self::hasUnresolvedParameter($callbackType, $scope)) {
+                // e.g. recoverFrom()'s E, resolved by PHPStan from the other arguments
+                return null;
+            }
+            $callbackTypes[] = $callbackType;
         }
 
         return $callbackTypes === [] ? null : TypeCombinator::union(...$callbackTypes);
@@ -88,11 +93,32 @@ final class VariantUnionClosureTypeExtension implements MethodParameterClosureTy
         return null;
     }
 
+    /**
+     * The callback of a variant that never calls it: a parameter typed never, or a list of never
+     * (Validation's errors on Valid).
+     */
     private static function takesNever(Type $callbackType, Scope $scope): bool
     {
         foreach ($callbackType->getCallableParametersAcceptors($scope) as $acceptor) {
             foreach ($acceptor->getParameters() as $callbackParameter) {
-                if ($callbackParameter->getType() instanceof NeverType) {
+                $type = $callbackParameter->getType();
+                if ($type instanceof NeverType) {
+                    return true;
+                }
+                if ($type->isList()->yes() && $type->getIterableValueType() instanceof NeverType) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function hasUnresolvedParameter(Type $callbackType, Scope $scope): bool
+    {
+        foreach ($callbackType->getCallableParametersAcceptors($scope) as $acceptor) {
+            foreach ($acceptor->getParameters() as $callbackParameter) {
+                if ($callbackParameter->getType()->hasTemplateOrLateResolvableType()) {
                     return true;
                 }
             }

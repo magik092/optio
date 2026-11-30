@@ -23,16 +23,35 @@ final class None extends Option
         return false;
     }
 
+    /**
+     * @template U
+     *
+     * @param \Closure(never): U $mapper
+     *
+     * @return None
+     */
     public function map(\Closure $mapper): Option
     {
         return $this;
     }
 
+    /**
+     * @template U
+     *
+     * @param \Closure(never): Option<U> $mapper
+     *
+     * @return None
+     */
     public function flatMap(\Closure $mapper): Option
     {
         return $this;
     }
 
+    /**
+     * @param \Closure(never): bool $predicate
+     *
+     * @return None
+     */
     public function filter(\Closure $predicate): Option
     {
         return $this;
@@ -43,6 +62,14 @@ final class None extends Option
         return $default;
     }
 
+    /**
+     * @template U
+     *
+     * @param \Closure(): U      $onNone
+     * @param \Closure(never): U $onSome
+     *
+     * @return U
+     */
     public function fold(\Closure $onNone, \Closure $onSome): mixed
     {
         return $onNone();

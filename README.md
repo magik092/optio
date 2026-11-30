@@ -403,6 +403,12 @@ These apply with or without the extension:
 - A `Matcher` type without type arguments (in a property, parameter or
   return type) is reported at level 6 and above. Write
   `Matcher<Option<int>, string>` or similar.
+- `Option::of()` is typed `Option<T>`, not `Some<T>` or `None`. Code that
+  passes `Option::of(5)` where a `Some<int>` is expected, or matches it with
+  `case(Some::class, …)` alone, is now reported. Use `Option::some()`
+  there.
+- `Validation::valid()` and `Validation::invalid()` return `Valid<T>` and
+  `Invalid<E>` (subtypes of the `Validation` types they returned before).
 
 ### Future / Promise
 
