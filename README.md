@@ -37,6 +37,10 @@ $name = Option::of($_GET['name'] ?? null)   // null -> None, otherwise Some
     ->getOrElse('anonymous');
 ```
 
+For static analysis, `Option::of()` is typed `Option<T>` (`Option<never>` for
+a `null` literal), so PHPStan checks the callbacks chained after it. Use
+`Option::some()` when you need the `Some<T>` type itself.
+
 An `Option` is also a collection of 0 or 1 elements: it is iterable and
 `toArray()` returns `[]` or `[$value]`, so optional sources can be spread
 into a list.
@@ -374,6 +378,15 @@ name known to PHPStan, such as `Some::class`. With a `class-string`
 variable, nothing counts as covered. A `case()` placed after every
 variant is already covered is not reported.
 
+The extension also types callbacks on a union of variants built by hand,
+such as `$ok ? Either::right($value) : Either::left($error)`. Without it,
+PHPStan types the parameter of a callback passed to `map()`, `fold()` and
+similar methods on such a union as `never`, so it does not check the
+callback body. With the extension, the parameter gets the value type
+(`int` for the right side above). One gap remains: a callback whose
+parameter type does not match the value, such as `fn (string $x)` for an
+`int`, is not reported on such a union.
+
 #### Static analysis changes
 
 These apply with or without the extension:
@@ -390,6 +403,12 @@ These apply with or without the extension:
 - A `Matcher` type without type arguments (in a property, parameter or
   return type) is reported at level 6 and above. Write
   `Matcher<Option<int>, string>` or similar.
+- `Option::of()` is typed `Option<T>`, not `Some<T>` or `None`. Code that
+  passes `Option::of(5)` where a `Some<int>` is expected, or matches it with
+  `case(Some::class, …)` alone, is now reported. Use `Option::some()`
+  there.
+- `Validation::valid()` and `Validation::invalid()` return `Valid<T>` and
+  `Invalid<E>` (subtypes of the `Validation` types they returned before).
 
 ### Future / Promise
 

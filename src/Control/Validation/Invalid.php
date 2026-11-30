@@ -30,6 +30,13 @@ final class Invalid extends Validation
         return false;
     }
 
+    /**
+     * @template U
+     *
+     * @param \Closure(never): U $mapper
+     *
+     * @return Invalid<E>
+     */
     public function map(\Closure $mapper): Validation
     {
         return $this;
@@ -40,11 +47,27 @@ final class Invalid extends Validation
         return new self(array_map($mapper, $this->errors));
     }
 
+    /**
+     * @template FE
+     * @template U
+     *
+     * @param \Closure(never): Validation<FE, U> $mapper
+     *
+     * @return Invalid<E>
+     */
     public function flatMap(\Closure $mapper): Validation
     {
         return $this;
     }
 
+    /**
+     * @template U
+     *
+     * @param \Closure(list<E>): U $onInvalid
+     * @param \Closure(never): U   $onValid
+     *
+     * @return U
+     */
     public function fold(\Closure $onInvalid, \Closure $onValid): mixed
     {
         return $onInvalid($this->errors);
