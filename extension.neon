@@ -3,3 +3,7 @@ services:
         class: Optio\PHPStan\MatcherCaseReturnTypeExtension
         tags:
             - phpstan.broker.dynamicMethodReturnTypeExtension
+
+rules:
+    - Optio\PHPStan\MatcherExhaustivenessRule
+    - Optio\PHPStan\MatcherUnreachableCaseRule
