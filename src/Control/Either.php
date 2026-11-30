@@ -14,6 +14,8 @@ use Optio\Control\Either\Right;
  *
  * @template-covariant L
  * @template-covariant R
+ *
+ * @phpstan-sealed \Optio\Control\Either\Left|\Optio\Control\Either\Right
  */
 abstract class Either
 {

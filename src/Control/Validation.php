@@ -15,6 +15,8 @@ use Optio\Control\Validation\Valid;
  *
  * @template-covariant E
  * @template-covariant T
+ *
+ * @phpstan-sealed \Optio\Control\Validation\Valid|\Optio\Control\Validation\Invalid
  */
 abstract class Validation
 {

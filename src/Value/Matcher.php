@@ -10,9 +10,15 @@ use Optio\Exception\MultipleDefaultCasesException;
 /**
  * Runtime pattern matching by type: dispatches to the first case() whose
  * class matches the value's actual type, or to default() if none matches.
- * Exhaustiveness (verifying at analysis time that every variant of a type
- * is covered) is intentionally out of scope — see the design spec's
- * roadmap ("phpstan-optio", a future tooling package), not this class.
+ *
+ * TRemaining is the part of the value's type not yet covered by a case(),
+ * TResult the union of the handlers' return types. Without the PHPStan
+ * extension (extension.neon) TRemaining stays the full value type; with it,
+ * every case() subtracts its class, and get() on a chain that has not
+ * covered everything (and has no default()) is reported.
+ *
+ * @template TRemaining
+ * @template TResult
  */
 final class Matcher
 {
@@ -26,21 +32,46 @@ final class Matcher
     ) {
     }
 
+    /**
+     * @template T
+     *
+     * @param T $value
+     *
+     * @return self<T, never>
+     */
     public static function value(mixed $value): self
     {
-        return new self($value, [], null);
+        /** @var self<T, never> $matcher */
+        $matcher = new self($value, [], null);
+
+        return $matcher;
     }
 
     /**
-     * @param class-string $class
+     * @template C of object
+     * @template R
+     *
+     * @param class-string<C> $class
+     * @param \Closure(C): R  $handler
+     *
+     * @return self<TRemaining, TResult|R>
      */
     public function case(string $class, \Closure $handler): self
     {
-        return new self($this->value, [...$this->cases, [$class, $handler]], $this->default);
+        /** @var self<TRemaining, TResult|R> $matcher */
+        $matcher = new self($this->value, [...$this->cases, [$class, $handler]], $this->default);
+
+        return $matcher;
     }
 
     /**
+     * @template R
+     *
+     * @param \Closure(TRemaining): R $handler
+     *
      * @throws MultipleDefaultCasesException if default() was already called on this chain
+     *
+     * @return self<never, TResult|R>
      */
     public function default(\Closure $handler): self
     {
@@ -48,11 +79,16 @@ final class Matcher
             throw new MultipleDefaultCasesException('Matcher::default() can only be called once per chain.');
         }
 
-        return new self($this->value, $this->cases, $handler);
+        /** @var self<never, TResult|R> $matcher */
+        $matcher = new self($this->value, $this->cases, $handler);
+
+        return $matcher;
     }
 
     /**
      * @throws MatchNotFoundException if no case matched and no default was registered
+     *
+     * @return TResult
      */
     public function get(): mixed
     {

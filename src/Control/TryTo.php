@@ -13,6 +13,8 @@ use Optio\Control\TryTo\Success;
  * caught automatically and turned into Failure.
  *
  * @template-covariant T
+ *
+ * @phpstan-sealed \Optio\Control\TryTo\Success|\Optio\Control\TryTo\Failure
  */
 abstract class TryTo
 {

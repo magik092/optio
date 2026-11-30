@@ -14,6 +14,8 @@ use Optio\Control\Option\Some;
  * @template-covariant T
  *
  * @implements \IteratorAggregate<int, T>
+ *
+ * @phpstan-sealed \Optio\Control\Option\Some|\Optio\Control\Option\None
  */
 abstract class Option implements \IteratorAggregate
 {
