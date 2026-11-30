@@ -217,7 +217,7 @@ final class LinkedHashMap implements \IteratorAggregate, \Countable
      * @template MK
      * @template MV
      *
-     * @param self<MK, MV>                      $other
+     * @param self<MK, covariant MV>            $other
      * @param (\Closure(V|MV, MV): (V|MV))|null $onConflict called whenever $key is already present
      *                                                      in the accumulator built so far; without
      *                                                      it, $other's value always wins
