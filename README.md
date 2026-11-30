@@ -326,6 +326,53 @@ $label = Matcher::value($value)
     ->get();
 ```
 
+`Matcher` is generic for static analysis. `get()` returns the union of the
+handlers' return types, here `'present'|'absent'|'unknown'`, not `mixed`.
+A `case()` handler must accept the class it is registered for, so
+`case(Some::class, fn (None $none) => …)` is reported.
+
+#### PHPStan extension
+
+Optio ships a PHPStan extension that also tracks which variants of the
+value are still uncovered. It is opt-in. Add it to your `phpstan.neon`:
+
+```neon
+includes:
+    - vendor/magik092/optio/extension.neon
+```
+
+With the extension enabled, PHPStan reports:
+
+- `get()` on a chain without `default()` that does not cover every
+  variant of the value (`optio.matcherNotExhaustive`);
+- a `case()` whose class cannot match what is still uncovered, because an
+  earlier `case()` already took it or it is not a type of the value at all
+  (`optio.matcherUnreachableCase`).
+
+```php
+/** @param Option<int> $option */
+function describe(Option $option): string
+{
+    return Matcher::value($option)
+        ->case(Some::class, fn (Some $some): string => 'present')
+        ->get(); // Matcher is not exhaustive: Optio\Control\Option\None is not covered.
+}
+```
+
+`Option`, `Either`, `TryTo` and `Validation` declare their two variants
+with `@phpstan-sealed`, so two `case()` calls cover them without
+`default()`. For your own types, use `@phpstan-sealed` on the parent
+class or interface. Final classes and enums (matched as a whole class) are
+covered by their own `case()`. Any other type, including interfaces,
+non-final classes without `@phpstan-sealed`, scalars and `mixed`, needs
+`default()`. On a PHPStan version without `@phpstan-sealed` support,
+optio's own types count as open as well.
+
+A `case()` is only taken into account when its class is a single class
+name known to PHPStan, such as `Some::class`. With a `class-string`
+variable, nothing counts as covered. A `case()` placed after every
+variant is already covered is not reported.
+
 ### Future / Promise
 
 `Future::of()` runs its closure eagerly and synchronously — the computation
